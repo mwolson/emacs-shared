@@ -1,5 +1,7 @@
-#!/bin/sh
+#!/usr/bin/env bash
 
-. ~/emacs-shared/bin/emacs.defs
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+# shellcheck source=/dev/null
+. "$SCRIPT_DIR/emacs.defs"
 
-exec "$CLIENT" -n "$@"
+exec "$CLIENT" --alternate-editor= -n "$@"

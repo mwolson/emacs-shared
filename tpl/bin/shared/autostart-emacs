@@ -1,10 +1,12 @@
-#!/bin/sh
+#!/usr/bin/env bash
 #
 # Automatically start Emacs as a daemon if not started already.
 
-. ~/emacs-shared/bin/emacs.defs
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+# shellcheck source=/dev/null
+. "$SCRIPT_DIR/emacs.defs"
 
-LOCK=~/emacs-shared/bin/lock-emacs
+LOCK="$SCRIPT_DIR/lock-emacs"
 
 (
     flock -n 9 || exit 1
@@ -14,6 +16,6 @@ LOCK=~/emacs-shared/bin/lock-emacs
         "$DAEMON" --daemon
         echo "Starting Emacs daemon ... done"
     fi
-) 9>$LOCK
+) 9>"$LOCK"
 
-rm -f $LOCK
+rm -f "$LOCK"

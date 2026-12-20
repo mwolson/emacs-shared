@@ -1,9 +1,11 @@
-#!/bin/sh
+#!/usr/bin/env bash
 
-. ~/emacs-shared/bin/emacs.defs
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+# shellcheck source=/dev/null
+. "$SCRIPT_DIR/emacs.defs"
 
 if test "$#" -gt 0; then
-    exec "$CLIENT" -c "$@"
+    exec "$CLIENT" --alternate-editor= -c "$@"
 else
-    exec "$CLIENT" -n -c -e '(my-init-client)'
+    exec "$CLIENT" --alternate-editor= -n -c -e '(my-init-client)'
 fi

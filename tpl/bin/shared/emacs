@@ -1,5 +1,7 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
-. "$(dirname $0)"/emacs.defs
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+# shellcheck source=/dev/null
+. "$SCRIPT_DIR/emacs.defs"
 
 exec "$DAEMON" "$@"
