@@ -2368,32 +2368,22 @@ This prevents the window from later moving back once the minibuffer is done show
 (keymap-global-set "C-x p" #'my-other-frame-or-window)
 
 (defun my-kill-emacs ()
+  "Close the current client frame in daemon mode, or quit standalone Emacs."
   (interactive)
   (let* ((confirm-kill-emacs 'y-or-n-p)
-         (cur-proc (frame-parameter nil 'client))
-         (all-terminals (cl-remove-if-not
-                         (lambda (term)
-                           (terminal-live-p term))
-                         (terminal-list)))
-         (all-procs (cl-remove-if-not
-                     (lambda (proc)
-                       (terminal-live-p (process-get proc 'terminal)))
-                     server-clients))
-         (other-graphics (cl-remove-if
-                          (lambda (proc)
-                            (or (eq proc cur-proc)
-                                (let ((frame (process-get proc 'frame)))
-                                  (frame-parameter frame 'tty))))
-                          all-procs))
-         (kill-cmd (if (and (not window-system)
-                            cur-proc
-                            (processp cur-proc)
-                            (or (and (> (length all-procs) 1)
-                                     (>= (length other-graphics) 1))
-                                (> (length all-terminals) 1)))
-                       'save-buffers-kill-terminal
-                     'save-buffers-kill-emacs)))
-    (call-interactively kill-cmd t)))
+         (cur-proc (frame-parameter nil 'client)))
+    (cond
+     ((daemonp)
+      (let ((server-stop-automatically nil))
+        (if (or (processp cur-proc) (eq cur-proc 'nowait))
+            (call-interactively #'server-save-buffers-kill-terminal t)
+          (save-some-buffers)
+          (delete-frame))))
+     ((and (or (processp cur-proc) (eq cur-proc 'nowait))
+           (length> (frame-list) 1))
+      (call-interactively #'server-save-buffers-kill-terminal t))
+     (t
+      (call-interactively #'save-buffers-kill-emacs t)))))
 
 (keymap-global-set "C-x C-c" #'my-kill-emacs)
 (keymap-global-set "C-x C-M-s" #'my-kill-emacs)
