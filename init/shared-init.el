@@ -2367,6 +2367,9 @@ This prevents the window from later moving back once the minibuffer is done show
 (keymap-global-set "C-x o" #'my-other-frame-or-window)
 (keymap-global-set "C-x p" #'my-other-frame-or-window)
 
+(eval-when-compile
+  (require 'server))
+
 (defun my-kill-emacs ()
   "Close the current client frame in daemon mode, or quit standalone Emacs."
   (interactive)
@@ -2376,12 +2379,12 @@ This prevents the window from later moving back once the minibuffer is done show
      ((daemonp)
       (let ((server-stop-automatically nil))
         (if (or (processp cur-proc) (eq cur-proc 'nowait))
-            (call-interactively #'server-save-buffers-kill-terminal t)
-          (save-some-buffers)
+            (call-interactively #'save-buffers-kill-terminal t)
+          (save-some-buffers current-prefix-arg)
           (delete-frame))))
      ((and (or (processp cur-proc) (eq cur-proc 'nowait))
            (length> (frame-list) 1))
-      (call-interactively #'server-save-buffers-kill-terminal t))
+      (call-interactively #'save-buffers-kill-terminal t))
      (t
       (call-interactively #'save-buffers-kill-emacs t)))))
 
