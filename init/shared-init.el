@@ -301,8 +301,8 @@ When `depth' is provided, pass it to `add-hook'."
   :ensure nil
   :demand t
   :custom
-  (tramp-auto-save-directory "~/.emacs.d/.autosave.d")
-  (tramp-backup-directory-alist '(("." . "~/.emacs.d/backup"))))
+  (tramp-auto-save-directory (expand-file-name ".autosave.d" user-emacs-directory))
+  (tramp-backup-directory-alist backup-directory-alist))
 
 ;; List directories first in dired
 (use-package ls-lisp
