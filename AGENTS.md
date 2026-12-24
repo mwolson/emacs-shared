@@ -247,23 +247,26 @@ Then restart it the way that machine runs Emacs:
 
 Confirm the new instance with `emacsclient --eval '(emacs-pid)'`.
 
-## Local checkouts of mwolson libraries
+## Local checkouts of mwolson projects
 
 This config uses several mwolson-authored packages installed via
-`use-package :vc`. The canonical development checkouts live outside this repo.
-The preferred workflow is: develop in the `~/devel/projects/` (or `~/vcupp/`)
-checkout, push changes, then update the submodule or `:vc` install here. Some
-libraries have commented-out `add-to-list 'load-path` blocks in
-`init/shared-init.el` to make it easy to test the local checkout directly.
+`use-package :vc`, plus companion desktop tools for Emacs. The canonical
+development checkouts live outside this repo. The preferred workflow for Elisp
+libraries is to develop in the `~/devel/projects/` checkout, push changes, then
+update the submodule or `:vc` install here. Some libraries have commented-out
+`add-to-list 'load-path` blocks in `init/shared-init.el` to make it easy to test
+the local checkout directly.
 
-| Library                 | Local checkout                              | Used in                     | Local-dev shortcut in shared-init |
-| ----------------------- | ------------------------------------------- | --------------------------- | --------------------------------- |
-| eglot-python-preset     | `~/devel/projects/eglot-python-preset/`     | `init/shared-init.el`       | yes (commented `load-path`)       |
-| eglot-typescript-preset | `~/devel/projects/eglot-typescript-preset/` | `init/shared-init.el`       | yes (commented `load-path`)       |
-| vcupp                   | `~/devel/projects/vcupp/`                   | `init/early-shared-init.el` | no                                |
+| Project                 | Local checkout                              | Used in                                            | Local-dev shortcut in shared-init |
+| ----------------------- | ------------------------------------------- | -------------------------------------------------- | --------------------------------- |
+| eglot-python-preset     | `~/devel/projects/eglot-python-preset/`     | `init/shared-init.el`                              | yes (commented `load-path`)       |
+| eglot-typescript-preset | `~/devel/projects/eglot-typescript-preset/` | `init/shared-init.el`                              | yes (commented `load-path`)       |
+| emacs-url-handler       | `~/devel/projects/emacs-url-handler/`       | OS `emacs://` handler (`~/dotfiles/scripts/sync`) | n/a (Python CLI + OS scheme)      |
+| tramp-url-handler       | `~/devel/projects/tramp-url-handler/`       | OS `tramp://` handler (`~/dotfiles/scripts/sync`) | n/a (Python CLI + OS scheme)      |
+| vcupp                   | `~/devel/projects/vcupp/`                   | `init/early-shared-init.el`                        | no                                |
 
-Other mwolson projects in `~/devel/projects/` that are not currently used in
-this config: gptel-fn-complete.
+Other mwolson Emacs projects in `~/devel/projects/` that are not currently used
+in this config: `gptel-fn-complete`.
 
 ## Gotchas
 
