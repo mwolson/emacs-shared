@@ -65,22 +65,22 @@
                compile-angel cond-let consult
                diff-hl dumb-jump edit-indirect
                eglot-python-preset eglot-typescript-preset embark
-               embark-consult fish-mode flymake-stylelint git-modes
+               embark-consult fish-mode flymake-stylelint ghub git-modes
                graphql-ts-mode js-comint jtsx kdl-mode
                kotlin-ts-mode ligature llama lua-mode macrostep
                magit magit-section majutsu markdown-mode maxframe
                mermaid-ts-mode minions mise modus-themes
                nerd-icons nerd-icons-completion
                nix-ts-mode nsis-mode orderless parseclj
-               parseedn pulsar rainbow-delimiters rg
+               parseedn pr-review pulsar rainbow-delimiters rg
                sesman slime spinner svelte-ts-mode swift-ts-mode
-               terraform-mode tmux-mode toc-org transient vcupp
+               terraform-mode tmux-mode toc-org transient treepy vcupp
                vue-ts-mode web-mode websocket wgrep
                with-editor xterm-color zig-ts-mode))
   (my-test-package-installed pkg))
 
 ;; Key features loadable
-(dolist (feature '(use-package eglot magit consult icomplete
+(dolist (feature '(use-package eglot magit pr-review consult icomplete
                    completion-preview dired tramp diff-hl pulsar vcupp))
   (my-test-feature-loadable feature))
 

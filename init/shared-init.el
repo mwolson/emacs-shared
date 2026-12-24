@@ -155,6 +155,14 @@ When `depth' is provided, pass it to `add-hook'."
   :defer t
   :config
   (transient-bind-q-to-quit))
+(use-package treepy
+  :vc (:url "https://github.com/volrath/treepy.el"
+       :main-file "treepy.el")
+  :defer t)
+(use-package ghub
+  :vc (:url "https://github.com/magit/ghub"
+       :lisp-dir "lisp")
+  :defer t)
 (use-package websocket
   :vc (:url "https://github.com/ahyatt/emacs-websocket"
        :main-file "websocket.el")
@@ -2281,6 +2289,124 @@ This prevents the window from later moving back once the minibuffer is done show
 (keymap-global-set "C-x V l" #'magit-log-head)
 (keymap-global-set "C-x V s" #'magit-status)
 (keymap-global-set "C-x V v" #'magit-dispatch)
+
+;; Reuse `gh auth token' for ghub/pr-review instead of managing separate PATs.
+(defun my-gh-cli-program ()
+  "Return the path to the `gh' CLI executable, preferring dotfiles' `gh-real'."
+  (let ((gh-real (expand-file-name "~/dotfiles/scripts/gh-real")))
+    (if (file-executable-p gh-real)
+        gh-real
+      (executable-find "gh"))))
+
+(defun my-gh-cli-token (hostname)
+  "Return the GitHub CLI auth token for HOSTNAME, or nil if unavailable."
+  (when-let* ((gh (my-gh-cli-program)))
+    (with-temp-buffer
+      (when (zerop (call-process gh nil (list (current-buffer) nil) nil
+                                 "auth" "token" "--hostname" hostname))
+        (let ((token (string-trim (buffer-string))))
+          (unless (string-empty-p token)
+            token))))))
+
+(cl-defun my-auth-source-gh-cli-search (&key host user &allow-other-keys)
+  "Search `gh auth token' for GitHub API credentials."
+  (let* ((raw-host (if (listp host) (car host) host))
+         (raw-user (if (listp user) (car user) user))
+         (hostname (and (stringp raw-host)
+                        (string-remove-prefix
+                         "uploads."
+                         (string-remove-prefix "api." raw-host)))))
+    (when (and hostname
+               (or (string= hostname "github.com")
+                   (and (stringp raw-user)
+                        (string-search "^" raw-user))))
+      (when-let* ((token (my-gh-cli-token hostname)))
+        (list (list :host raw-host
+                    :user (or raw-user user-login-name)
+                    :secret (let ((secret token))
+                              (lambda () secret))))))))
+
+(eval-when-compile
+  (require 'auth-source))
+
+(with-eval-after-load 'auth-source
+  (defvar my-auth-source-gh-cli-backend
+    (auth-source-backend
+     :source "gh-cli"
+     :type 'gh-cli
+     :search-function #'my-auth-source-gh-cli-search))
+  (defun my-auth-source-gh-cli-backend-parse (entry)
+    (when (eq entry 'gh-cli)
+      my-auth-source-gh-cli-backend))
+  (add-hook 'auth-source-backend-parser-functions
+            #'my-auth-source-gh-cli-backend-parse)
+  (add-to-list 'auth-sources 'gh-cli))
+
+(with-eval-after-load 'ghub
+  (defun my-ghub-username-fallback (orig-fn host &optional forge)
+    "Fall back to `user-login-name' when `github.user' is unset in git config."
+    (condition-case err
+        (or (funcall orig-fn host forge)
+            (and (memq forge '(nil github))
+                 user-login-name))
+      (error
+       (if (memq forge '(nil github))
+           user-login-name
+         (signal (car err) (cdr err))))))
+  (advice-add 'ghub--username :around #'my-ghub-username-fallback))
+
+(defun my-pr-review-mode-setup ()
+  "Fold PR description and comments by default in `pr-review-mode'."
+  (setq-local magit-section-initial-visibility-alist
+              (append '((pr-review--description-section . hide)
+                        (pr-review--comment-section . hide)
+                        (pr-review--review-section . hide)
+                        (pr-review--review-thread-section . hide))
+                      magit-section-initial-visibility-alist)))
+
+(use-package pr-review
+  :vc (:url "https://github.com/blahgeek/emacs-pr-review")
+  :defer t
+  :commands (pr-review pr-review-open-url pr-review-notification pr-review-search)
+  :hook (pr-review-mode . my-pr-review-mode-setup))
+
+;; Configurable dispatch for emacs://<action>/<parts...> URLs (via emacs-url-handler).
+(defcustom my-emacs-url-handlers
+  '(("pr-review" . my-emacs-url-pr-review))
+  "Alist mapping `emacs://<action>/...' action names to handler functions.
+Each handler is called with (PARTS QUERY), where PARTS is a list of
+decoded path segments after the action and QUERY is an alist of
+\(KEY . VALUE) string pairs."
+  :type '(alist :key-type string :value-type function)
+  :group 'convenience)
+
+(defun my-emacs-url-pr-review (parts &optional query)
+  "Open a pull request in `pr-review' from `emacs://pr-review/...' PARTS.
+PARTS is (HOST OWNER... REPO NUMBER). Optional QUERY may include
+an \"anchor\" key for jumping to a review comment."
+  (unless (>= (length parts) 4)
+    (user-error "emacs://pr-review requires host/owner/repo/number, got: %S" parts))
+  (let* ((host (car parts))
+         (number (car (last parts)))
+         (repo-parts (butlast (cdr parts)))
+         (anchor (cdr (assoc "anchor" query)))
+         (path-segment (if (string-match-p "gitlab" host)
+                           "/-/merge_requests/"
+                         "/pull/"))
+         (url (concat "https://" host "/"
+                      (string-join repo-parts "/")
+                      path-segment number
+                      (when (and anchor (not (string-empty-p anchor)))
+                        (concat "#" anchor)))))
+    (require 'pr-review)
+    (pr-review url)))
+
+(defun my-emacs-url-dispatch (action parts &optional query)
+  "Dispatch an `emacs://ACTION/PARTS...' URL via `my-emacs-url-handlers'."
+  (select-frame-set-input-focus (selected-frame))
+  (if-let* ((handler (cdr (assoc action my-emacs-url-handlers))))
+      (funcall handler parts query)
+    (user-error "No handler registered in `my-emacs-url-handlers' for %S" action)))
 
 ;; Don't display any minor modes on the mode-line
 (use-package minions
