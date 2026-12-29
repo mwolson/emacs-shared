@@ -60,6 +60,14 @@ Most of the settings are optional, except for `my-emacs-path`.
 - `my-system-paths`: A list of directories to use when Emacs wants to find an
   executable program like `grep` - a large list of defaults is already provided
   based on OS
+- `my-emacs-url-handlers`: Alist mapping `emacs://<action>/...` action names to
+  handler functions used by `emacs-url-handler`
+- `my-tramp-url-method-alist`: Alist mapping hostnames or TRAMP methods to
+  replacement methods for `tramp-url-handler` (host matches take precedence over
+  method matches, e.g. `'(("ssh" . "rpc") ("esxi-lab" . "sshx"))`)
+- `my-tramp-url-open-function`: Function called by `my-tramp-url-dispatch` to
+  open resolved TRAMP targets (defaults to `my-tramp-url-open-default`, opening
+  Git directories in Magit and other directories in Dired)
 
 ## Convenience Functions
 

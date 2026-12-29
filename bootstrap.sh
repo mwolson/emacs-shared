@@ -219,6 +219,15 @@ fi
 echo
 native_comp_all
 
+if [[ "$OS" != Windows ]]; then
+    if qwhich cargo; then
+        echo
+        "$(get_topdir)"/scripts/build-tramp-rpc.sh
+    else
+        notify "Warning: Could not find \"cargo\" in your path, skipped tramp-rpc-server build"
+    fi
+fi
+
 for idx in ${!NOTICES[@]}; do
     echo -e >&2 "\n${NOTICES[$idx]}"
 done

@@ -226,7 +226,8 @@ is zsh, such as on macOS.
    moved
 3. Rebuild any grammar whose submodule or bootstrap entry changed
 4. `./scripts/native-comp-all.sh`
-5. `emacs --script scripts/test-packages.el`
+5. `./scripts/build-tramp-rpc.sh` when `tramp-rpc` was added or upgraded
+6. `emacs --script scripts/test-packages.el`
 
 A headless full init (see **Debugging init errors**) installs `:vc` packages the
 pull added.
@@ -257,13 +258,13 @@ update the submodule or `:vc` install here. Some libraries have commented-out
 `add-to-list 'load-path` blocks in `init/shared-init.el` to make it easy to test
 the local checkout directly.
 
-| Project                 | Local checkout                              | Used in                                            | Local-dev shortcut in shared-init |
-| ----------------------- | ------------------------------------------- | -------------------------------------------------- | --------------------------------- |
-| eglot-python-preset     | `~/devel/projects/eglot-python-preset/`     | `init/shared-init.el`                              | yes (commented `load-path`)       |
-| eglot-typescript-preset | `~/devel/projects/eglot-typescript-preset/` | `init/shared-init.el`                              | yes (commented `load-path`)       |
+| Project                 | Local checkout                              | Used in                                           | Local-dev shortcut in shared-init |
+| ----------------------- | ------------------------------------------- | ------------------------------------------------- | --------------------------------- |
+| eglot-python-preset     | `~/devel/projects/eglot-python-preset/`     | `init/shared-init.el`                             | yes (commented `load-path`)       |
+| eglot-typescript-preset | `~/devel/projects/eglot-typescript-preset/` | `init/shared-init.el`                             | yes (commented `load-path`)       |
 | emacs-url-handler       | `~/devel/projects/emacs-url-handler/`       | OS `emacs://` handler (`~/dotfiles/scripts/sync`) | n/a (Python CLI + OS scheme)      |
 | tramp-url-handler       | `~/devel/projects/tramp-url-handler/`       | OS `tramp://` handler (`~/dotfiles/scripts/sync`) | n/a (Python CLI + OS scheme)      |
-| vcupp                   | `~/devel/projects/vcupp/`                   | `init/early-shared-init.el`                        | no                                |
+| vcupp                   | `~/devel/projects/vcupp/`                   | `init/early-shared-init.el`                       | no                                |
 
 Other mwolson Emacs projects in `~/devel/projects/` that are not currently used
 in this config: `gptel-fn-complete`.

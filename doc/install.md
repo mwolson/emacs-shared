@@ -141,6 +141,15 @@ else
     fi
     eval "$(mise activate zsh --shims)"
 fi
+
+# Keep PATH and shims intact for Emacs TRAMP /ssh: while skipping interactive
+# prompts, zle plugins, and escape-sequence hooks.
+if [[ "$TERM" == "dumb" ]]; then
+    unsetopt zle prompt_cr prompt_subst
+    unset zle_bracketed_paste
+    PS1='$ '
+    return
+fi
 ```
 
 Restart your terminal afterwards to apply the changes.
@@ -280,6 +289,11 @@ You'll need to
 in order to support language server features for Rust. On Mac, install the
 `rust` and `rust-analyzer` packages from homebrew. For Windows, we've already
 done this for Windows in the `Install MSYS2` section.
+
+If you use `tramp-rpc` on Linux, `bootstrap.sh` (via
+`./scripts/build-tramp-rpc.sh`) also adds the static musl Rust target
+(`x86_64-unknown-linux-musl` or `aarch64-unknown-linux-musl` via `rustup`) and
+pre-builds `tramp-rpc-server` into `~/.config/emacs/tramp-rpc/`.
 
 ## Install ty
 
@@ -682,6 +696,42 @@ The following are optional steps.
 Install Aspell and an Aspell dictionary for your language if you want to support
 spell-checking. We've already done this for Windows in the `Install MSYS2`
 section.
+
+## TRAMP and TRAMP-RPC setup
+
+`shared-init.el` configures both fast `/ssh:` TRAMP (direct async processes,
+Magit PTY stty settings, `tramp-use-connection-share nil`) and `tramp-rpc`
+(`/rpc:user@host:/path`, a native Rust RPC backend).
+
+- **OpenSSH multiplexing:** add a `Host *` block to `~/.ssh/config` so TRAMP,
+  `tramp-rpc`, and `git` reuse connections without repeated handshakes:
+
+  ```sshconfig
+  Host *
+    ControlMaster auto
+    ControlPath ~/.ssh/cm-%C
+    ControlPersist 10m
+    ServerAliveInterval 30
+    ServerAliveCountMax 3
+  ```
+
+- **Server binary builds:** because `tramp-rpc` is installed from git (`master`
+  via `:vc`), `shared-init.el` sets `tramp-rpc-deploy-git-build-policy` to
+  `'build` so the server binary always matches the checked-out protocol
+  revision. `./bootstrap.sh` runs `./scripts/build-tramp-rpc.sh` to install the
+  Linux musl target (`rustup`) when needed and cache the local-architecture
+  binary under `~/.config/emacs/tramp-rpc/`.
+- **Cross-architecture hosts (Linux and macOS):** Linux hosts cannot natively
+  cross-compile `aarch64-darwin` with plain `cargo` (and vice versa). After
+  running `./scripts/build-tramp-rpc.sh` on both a Linux host and a Mac on the
+  same `tramp-rpc` commit, copy the other architecture's directory under
+  `~/.config/emacs/tramp-rpc/git-<hash>-build/` between them. On macOS,
+  `build-tramp-rpc.sh` also mirrors the binary to
+  `~/.cache/emacs/tramp-rpc/tramp-rpc-server-git-<hash>-build` so Linux clients
+  connect without transferring over TRAMP-sh.
+- **URL handler routing:** customize `my-tramp-url-method-alist` (see
+  [customize.md](customize.md)) to rewrite `tramp://ssh/...` links globally or
+  per host (for example `'(( "ssh" . "rpc" ))` or `'(( "esxi-lab" . "sshx" ))`).
 
 ## (macOS only) Install docker manpages
 
