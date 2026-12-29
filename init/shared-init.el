@@ -309,8 +309,26 @@ When `depth' is provided, pass it to `add-hook'."
   :ensure nil
   :demand t
   :custom
+  (remote-file-name-inhibit-auto-save-visited t)
+  (remote-file-name-inhibit-locks t)
   (tramp-auto-save-directory (expand-file-name ".autosave.d" user-emacs-directory))
-  (tramp-backup-directory-alist backup-directory-alist))
+  (tramp-backup-directory-alist backup-directory-alist)
+  (tramp-copy-size-limit (* 1024 1024))
+  (tramp-verbose 1)
+  :config
+  (connection-local-set-profile-variables
+   'remote-direct-async-process
+   '((tramp-direct-async-process . t)))
+  (dolist (protocol '("ssh" "scp" "rsync"))
+    (connection-local-set-profiles
+     `(:application tramp :protocol ,protocol)
+     'remote-direct-async-process))
+  (with-eval-after-load 'tramp-sh
+    (setopt tramp-use-connection-share nil
+            tramp-use-scp-direct-remote-copying t))
+  (with-eval-after-load 'compile
+    (remove-hook 'compilation-mode-hook
+                 #'tramp-compile-disable-ssh-controlmaster-options)))
 
 ;; List directories first in dired
 (use-package ls-lisp
@@ -839,7 +857,8 @@ interactively.
   (dolist (el diff-hl-margin-symbols-alist)
     (setcdr el " "))
 
-  (setopt diff-hl-draw-borders nil
+  (setopt diff-hl-disable-on-remote t
+          diff-hl-draw-borders nil
           diff-hl-margin-symbols-alist diff-hl-margin-symbols-alist
           diff-hl-update-async t)
   (my-around-advice #'turn-on-diff-hl-mode #'my-inhibit-in-indirect-md-buffers))
@@ -2259,6 +2278,8 @@ This prevents the window from later moving back once the minibuffer is done show
   (magit-log-section-commit-count 1)
   (magit-prefer-remote-upstream t)
   :config
+  ;; Required for Magit when TRAMP direct async processes are enabled.
+  (setq magit-tramp-pipe-stty-settings 'pty)
   ;; Magit status defaults to --ignore-submodules=none, which tells git to
   ;; override submodule.<name>.ignore from .gitmodules. Drop that flag so
   ;; git's per-submodule ignore rules apply (ignore=dirty hides worktree
@@ -2407,6 +2428,60 @@ an \"anchor\" key for jumping to a review comment."
   (if-let* ((handler (cdr (assoc action my-emacs-url-handlers))))
       (funcall handler parts query)
     (user-error "No handler registered in `my-emacs-url-handlers' for %S" action)))
+
+;; Configurable dispatch for tramp://<method>/[user@]<host>/<path> URLs (via tramp-url-handler).
+(defcustom my-tramp-url-method-alist nil
+  "Alist mapping TRAMP URL hostnames or methods to replacement TRAMP methods.
+Each entry is (MATCH . NEW-METHOD).  A hostname match takes precedence
+over a method match.  For example:
+  \\='((\"ssh\" . \"sshx\"))        ; rewrite all ssh URLs to sshx
+  \\='((\"esxi-lab\" . \"sshx\"))  ; rewrite only esxi-lab to sshx"
+  :type '(alist :key-type string :value-type string)
+  :group 'tramp)
+
+(defcustom my-tramp-url-open-function #'my-tramp-url-open-default
+  "Function called by `my-tramp-url-dispatch' to open a resolved TRAMP target.
+Called with (TRAMP-PATH KIND LINE COLUMN)."
+  :type 'function
+  :group 'tramp)
+
+(defun my-tramp-url-resolve-method (method host)
+  "Return the effective TRAMP method for METHOD and HOST."
+  (or (cdr (assoc host my-tramp-url-method-alist))
+      (cdr (assoc method my-tramp-url-method-alist))
+      method))
+
+(defun my-tramp-url-open-default (target &optional kind line column)
+  "Default opener for `my-tramp-url-dispatch'.
+Opens files with `find-file' (jumping to optional LINE and COLUMN),
+and directories with `magit-status' when inside a Git repo or `dired'."
+  (if (equal kind "file")
+      (progn
+        (find-file target)
+        (when line
+          (goto-char (point-min))
+          (forward-line (1- line))
+          (when column
+            (move-to-column (1- column)))))
+    (cond
+     ((not (file-directory-p target)) (find-file target))
+     ((and (require 'magit nil t)
+           (fboundp 'magit-toplevel)
+           (fboundp 'magit-status-setup-buffer)
+           (magit-toplevel target))
+      (magit-status-setup-buffer target))
+     (t (dired target)))))
+
+(defun my-tramp-url-dispatch (method user host path &optional kind line column)
+  "Dispatch a `tramp://METHOD/[USER@]HOST/PATH' URL using Emacs config.
+Applies `my-tramp-url-method-alist' and delegates to `my-tramp-url-open-function'."
+  (select-frame-set-input-focus (selected-frame))
+  (let* ((effective-method (my-tramp-url-resolve-method method host))
+         (authority (if (and user (not (string-empty-p user)))
+                        (concat user "@" host)
+                      host))
+         (target (format "/%s:%s:%s" effective-method authority path)))
+    (funcall my-tramp-url-open-function target kind line column)))
 
 ;; Don't display any minor modes on the mode-line
 (use-package minions
