@@ -128,6 +128,10 @@ When `depth' is provided, pass it to `add-hook'."
   :vc (:url "https://github.com/magit/magit"
        :main-file "magit-section.el" :lisp-dir "lisp")
   :defer t)
+(use-package msgpack
+  :vc (:url "https://github.com/xuchunyang/msgpack.el"
+       :main-file "msgpack.el")
+  :defer t)
 (use-package parseclj
   :vc (:url "https://github.com/clojure-emacs/parseclj"
        :main-file "parseclj.el"
@@ -329,6 +333,18 @@ When `depth' is provided, pass it to `add-hook'."
   (with-eval-after-load 'compile
     (remove-hook 'compilation-mode-hook
                  #'tramp-compile-disable-ssh-controlmaster-options)))
+
+;; Native Rust RPC backend for TRAMP (/rpc:user@host:/path)
+(use-package tramp-rpc
+  :vc (:url "https://github.com/ArthurHeymans/emacs-tramp-rpc"
+       :lisp-dir "lisp"
+       :main-file "tramp-rpc.el")
+  :after tramp
+  :demand t
+  :custom
+  (tramp-rpc-deploy-git-build-policy 'build)
+  (tramp-rpc-deploy-local-cache-directory
+   (expand-file-name "tramp-rpc" user-emacs-directory)))
 
 ;; List directories first in dired
 (use-package ls-lisp

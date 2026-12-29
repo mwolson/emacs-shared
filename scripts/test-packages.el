@@ -69,19 +69,19 @@
                graphql-ts-mode js-comint jtsx kdl-mode
                kotlin-ts-mode ligature llama lua-mode macrostep
                magit magit-section majutsu markdown-mode maxframe
-               mermaid-ts-mode minions mise modus-themes
+               mermaid-ts-mode minions mise modus-themes msgpack
                nerd-icons nerd-icons-completion
                nix-ts-mode nsis-mode orderless parseclj
                parseedn pr-review pulsar rainbow-delimiters rg
                sesman slime spinner svelte-ts-mode swift-ts-mode
-               terraform-mode tmux-mode toc-org transient treepy vcupp
+               terraform-mode tmux-mode toc-org tramp-rpc transient treepy vcupp
                vue-ts-mode web-mode websocket wgrep
                with-editor xterm-color zig-ts-mode))
   (my-test-package-installed pkg))
 
 ;; Key features loadable
 (dolist (feature '(use-package eglot magit pr-review consult icomplete
-                   completion-preview dired tramp diff-hl pulsar vcupp))
+                   completion-preview dired tramp tramp-rpc diff-hl pulsar vcupp))
   (my-test-feature-loadable feature))
 
 ;; Byte-compilation check for a few key packages
