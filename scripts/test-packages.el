@@ -64,7 +64,7 @@
                clojure-mode clojure-ts-mode
                compile-angel cond-let consult
                diff-hl dumb-jump edit-indirect
-               eglot-python-preset eglot-typescript-preset embark
+               eglot-python-preset eglot-typescript-preset emacs-url embark
                embark-consult fish-mode flymake-stylelint ghub git-modes
                graphql-ts-mode js-comint jtsx kdl-mode
                kotlin-ts-mode ligature llama lua-mode macrostep
@@ -74,14 +74,15 @@
                nix-ts-mode nsis-mode orderless parseclj
                parseedn pr-review pulsar rainbow-delimiters rg
                sesman slime spinner svelte-ts-mode swift-ts-mode
-               terraform-mode tmux-mode toc-org tramp-rpc transient treepy vcupp
+               terraform-mode tmux-mode toc-org tramp-rpc tramp-url transient treepy vcupp
                vue-ts-mode web-mode websocket wgrep
                with-editor xterm-color zig-ts-mode))
   (my-test-package-installed pkg))
 
 ;; Key features loadable
 (dolist (feature '(use-package eglot magit pr-review consult icomplete
-                   completion-preview dired tramp tramp-rpc diff-hl pulsar vcupp))
+                   completion-preview dired tramp tramp-rpc tramp-url emacs-url
+                   diff-hl pulsar vcupp))
   (my-test-feature-loadable feature))
 
 ;; Byte-compilation check for a few key packages

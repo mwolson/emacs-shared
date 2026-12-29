@@ -729,7 +729,7 @@ Magit PTY stty settings, `tramp-use-connection-share nil`) and `tramp-rpc`
   `build-tramp-rpc.sh` also mirrors the binary to
   `~/.cache/emacs/tramp-rpc/tramp-rpc-server-git-<hash>-build` so Linux clients
   connect without transferring over TRAMP-sh.
-- **URL handler routing:** customize `my-tramp-url-method-alist` (see
+- **URL handler routing:** customize `tramp-url-method-alist` (see
   [customize.md](customize.md)) to rewrite `tramp://ssh/...` links globally or
   per host (for example `'(( "ssh" . "rpc" ))` or `'(( "esxi-lab" . "sshx" ))`).
 

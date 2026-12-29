@@ -2408,96 +2408,24 @@ This prevents the window from later moving back once the minibuffer is done show
   :hook (pr-review-mode . my-pr-review-mode-setup))
 
 ;; Configurable dispatch for emacs://<action>/<parts...> URLs (via emacs-url-handler).
-(defcustom my-emacs-url-handlers
-  '(("pr-review" . my-emacs-url-pr-review))
-  "Alist mapping `emacs://<action>/...' action names to handler functions.
-Each handler is called with (PARTS QUERY), where PARTS is a list of
-decoded path segments after the action and QUERY is an alist of
-\(KEY . VALUE) string pairs."
-  :type '(alist :key-type string :value-type function)
-  :group 'convenience)
-
-(defun my-emacs-url-pr-review (parts &optional query)
-  "Open a pull request in `pr-review' from `emacs://pr-review/...' PARTS.
-PARTS is (HOST OWNER... REPO NUMBER). Optional QUERY may include
-an \"anchor\" key for jumping to a review comment."
-  (unless (>= (length parts) 4)
-    (user-error "emacs://pr-review requires host/owner/repo/number, got: %S" parts))
-  (let* ((host (car parts))
-         (number (car (last parts)))
-         (repo-parts (butlast (cdr parts)))
-         (anchor (cdr (assoc "anchor" query)))
-         (path-segment (if (string-match-p "gitlab" host)
-                           "/-/merge_requests/"
-                         "/pull/"))
-         (url (concat "https://" host "/"
-                      (string-join repo-parts "/")
-                      path-segment number
-                      (when (and anchor (not (string-empty-p anchor)))
-                        (concat "#" anchor)))))
-    (require 'pr-review)
-    (pr-review url)))
-
-(defun my-emacs-url-dispatch (action parts &optional query)
-  "Dispatch an `emacs://ACTION/PARTS...' URL via `my-emacs-url-handlers'."
-  (select-frame-set-input-focus (selected-frame))
-  (if-let* ((handler (cdr (assoc action my-emacs-url-handlers))))
-      (funcall handler parts query)
-    (user-error "No handler registered in `my-emacs-url-handlers' for %S" action)))
+;;
+;; for local development and testing, replace the use-package block with:
+;; (add-to-list 'load-path (expand-file-name "~/devel/projects/emacs-url-handler"))
+;; (require 'emacs-url)
+(use-package emacs-url
+  :vc (:url "https://github.com/mwolson/emacs-url-handler"
+       :main-file "emacs-url.el")
+  :defer t)
 
 ;; Configurable dispatch for tramp://<method>/[user@]<host>/<path> URLs (via tramp-url-handler).
-(defcustom my-tramp-url-method-alist nil
-  "Alist mapping TRAMP URL hostnames or methods to replacement TRAMP methods.
-Each entry is (MATCH . NEW-METHOD).  A hostname match takes precedence
-over a method match.  For example:
-  \\='((\"ssh\" . \"sshx\"))        ; rewrite all ssh URLs to sshx
-  \\='((\"esxi-lab\" . \"sshx\"))  ; rewrite only esxi-lab to sshx"
-  :type '(alist :key-type string :value-type string)
-  :group 'tramp)
-
-(defcustom my-tramp-url-open-function #'my-tramp-url-open-default
-  "Function called by `my-tramp-url-dispatch' to open a resolved TRAMP target.
-Called with (TRAMP-PATH KIND LINE COLUMN)."
-  :type 'function
-  :group 'tramp)
-
-(defun my-tramp-url-resolve-method (method host)
-  "Return the effective TRAMP method for METHOD and HOST."
-  (or (cdr (assoc host my-tramp-url-method-alist))
-      (cdr (assoc method my-tramp-url-method-alist))
-      method))
-
-(defun my-tramp-url-open-default (target &optional kind line column)
-  "Default opener for `my-tramp-url-dispatch'.
-Opens files with `find-file' (jumping to optional LINE and COLUMN),
-and directories with `magit-status' when inside a Git repo or `dired'."
-  (if (equal kind "file")
-      (progn
-        (find-file target)
-        (when line
-          (goto-char (point-min))
-          (forward-line (1- line))
-          (when column
-            (move-to-column (1- column)))))
-    (cond
-     ((not (file-directory-p target)) (find-file target))
-     ((and (require 'magit nil t)
-           (fboundp 'magit-toplevel)
-           (fboundp 'magit-status-setup-buffer)
-           (magit-toplevel target))
-      (magit-status-setup-buffer target))
-     (t (dired target)))))
-
-(defun my-tramp-url-dispatch (method user host path &optional kind line column)
-  "Dispatch a `tramp://METHOD/[USER@]HOST/PATH' URL using Emacs config.
-Applies `my-tramp-url-method-alist' and delegates to `my-tramp-url-open-function'."
-  (select-frame-set-input-focus (selected-frame))
-  (let* ((effective-method (my-tramp-url-resolve-method method host))
-         (authority (if (and user (not (string-empty-p user)))
-                        (concat user "@" host)
-                      host))
-         (target (format "/%s:%s:%s" effective-method authority path)))
-    (funcall my-tramp-url-open-function target kind line column)))
+;;
+;; for local development and testing, replace the use-package block with:
+;; (add-to-list 'load-path (expand-file-name "~/devel/projects/tramp-url-handler"))
+;; (require 'tramp-url)
+(use-package tramp-url
+  :vc (:url "https://github.com/mwolson/tramp-url-handler"
+       :main-file "tramp-url.el")
+  :defer t)
 
 ;; Don't display any minor modes on the mode-line
 (use-package minions

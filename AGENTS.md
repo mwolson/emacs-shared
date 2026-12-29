@@ -258,13 +258,13 @@ update the submodule or `:vc` install here. Some libraries have commented-out
 `add-to-list 'load-path` blocks in `init/shared-init.el` to make it easy to test
 the local checkout directly.
 
-| Project                 | Local checkout                              | Used in                                           | Local-dev shortcut in shared-init |
-| ----------------------- | ------------------------------------------- | ------------------------------------------------- | --------------------------------- |
-| eglot-python-preset     | `~/devel/projects/eglot-python-preset/`     | `init/shared-init.el`                             | yes (commented `load-path`)       |
-| eglot-typescript-preset | `~/devel/projects/eglot-typescript-preset/` | `init/shared-init.el`                             | yes (commented `load-path`)       |
-| emacs-url-handler       | `~/devel/projects/emacs-url-handler/`       | OS `emacs://` handler (`~/dotfiles/scripts/sync`) | n/a (Python CLI + OS scheme)      |
-| tramp-url-handler       | `~/devel/projects/tramp-url-handler/`       | OS `tramp://` handler (`~/dotfiles/scripts/sync`) | n/a (Python CLI + OS scheme)      |
-| vcupp                   | `~/devel/projects/vcupp/`                   | `init/early-shared-init.el`                       | no                                |
+| Project                 | Local checkout                              | Used in                                                     | Local-dev shortcut in shared-init |
+| ----------------------- | ------------------------------------------- | ----------------------------------------------------------- | --------------------------------- |
+| eglot-python-preset     | `~/devel/projects/eglot-python-preset/`     | `init/shared-init.el`                                       | yes (commented `load-path`)       |
+| eglot-typescript-preset | `~/devel/projects/eglot-typescript-preset/` | `init/shared-init.el`                                       | yes (commented `load-path`)       |
+| emacs-url-handler       | `~/devel/projects/emacs-url-handler/`       | `init/shared-init.el` (`emacs-url`) + OS `emacs://` handler | yes (commented `load-path`)       |
+| tramp-url-handler       | `~/devel/projects/tramp-url-handler/`       | `init/shared-init.el` (`tramp-url`) + OS `tramp://` handler | yes (commented `load-path`)       |
+| vcupp                   | `~/devel/projects/vcupp/`                   | `init/early-shared-init.el`                                 | no                                |
 
 Other mwolson Emacs projects in `~/devel/projects/` that are not currently used
 in this config: `gptel-fn-complete`.
