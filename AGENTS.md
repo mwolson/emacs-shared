@@ -169,6 +169,23 @@ full interactive Emacs session.
   `emacs --batch -l ~/.config/emacs/early-init.el -l ~/.config/emacs/init.el`
   (user config) to narrow the cause.
 
+### PR screenshots
+
+User-facing Emacs changes count as UI changes and should include screenshots in
+the PR description (uploaded via `gh-pr-screenshot` and inlined under
+`## Screenshots`). Cover the meaningful states the change affects:
+
+- `*Warnings*` buffers, echo-area or minibuffer prompts, and interactive command
+  output buffers (such as `*compilation*`)
+- `M-x customize-option` or theme/face changes
+- Mode-line, dashboard, completion, or diagnostic display changes
+
+To capture crisp PNGs without manual cropping on Cairo-enabled GUI Emacs, write
+a scratch script under `tmp/` (do not commit the script or PNGs) that sets up
+each state, clears the echo area with `(message nil)`, calls `(redisplay t)`,
+and writes `(x-export-frames (selected-frame) 'png)` to `tmp/*.png` before
+calling `(kill-emacs 0)`. Inspect each PNG before uploading.
+
 ### Inspecting the running Emacs
 
 The user's Emacs runs a server (a systemd user service on Linux, the GUI app on
